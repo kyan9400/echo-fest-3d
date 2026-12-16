@@ -243,7 +243,7 @@ export async function startDemo() {
   master!.gain.linearRampToValueAtTime(0.8, c.currentTime + 0.4);
   tick();
   timer = window.setInterval(tick, 25);
-  setState({ playing: true });
+  setState({ playing: true, micError: null });
 }
 
 /** The scroll drop: a filtered-noise riser that cuts on the next bar, then one bar of doubled kicks. */
@@ -283,14 +283,18 @@ export function stopDemo() {
   setState({ playing: false });
 }
 
+let micPending = false;
+
 export async function startMic() {
+  if (micPending || micStream) return;
   if (!navigator.mediaDevices?.getUserMedia) {
     setState({ micError: "This browser can't share a microphone." });
     return;
   }
-  const c = ensureContext();
-  if (c.state === "suspended") await c.resume();
+  micPending = true;
   try {
+    const c = ensureContext();
+    if (c.state === "suspended") await c.resume();
     micStream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true },
     });
@@ -298,7 +302,10 @@ export async function startMic() {
     micSource.connect(analyser!); // analysed only — never sent to the speakers
     setState({ mic: true, micError: null });
   } catch {
-    setState({ mic: false, micError: "Microphone access was blocked. The demo set still works." });
+    stopMic();
+    setState({ micError: "The microphone could not start. You can still play the demo set." });
+  } finally {
+    micPending = false;
   }
 }
 

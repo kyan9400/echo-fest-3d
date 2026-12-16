@@ -1,5 +1,6 @@
 "use client";
 
+import { SceneBoundary } from "@/components/SceneBoundary";
 import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
 import { useAudioState } from "@/lib/audio";
 import { afterLoadIdle } from "@/lib/defer";
@@ -69,14 +70,16 @@ export default function TunnelStage() {
       <Poster />
       {loaded && Tunnel && !lost && (
         <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
-          <Tunnel
-            tier={loaded.tier}
-            reduced={reduced}
-            running={running}
-            audio={listening}
-            onReady={onReady}
-            onLost={onLost}
-          />
+          <SceneBoundary onLost={onLost}>
+            <Tunnel
+              tier={loaded.tier}
+              reduced={reduced}
+              running={running}
+              audio={listening}
+              onReady={onReady}
+              onLost={onLost}
+            />
+          </SceneBoundary>
         </div>
       )}
     </div>

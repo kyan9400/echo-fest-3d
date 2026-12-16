@@ -2,7 +2,7 @@
 
 /*
   Motion preference.
-  Full motion by default on a first visit (whatever the OS reports); the "Reduce motion" toggle switches
+  Follow the system preference until the visitor chooses a mode; the "Reduce motion" toggle switches
   to a still version and back. The choice is remembered in localStorage and respected on later visits;
   ?motion=full|reduced in the URL overrides everything.
 */
@@ -29,7 +29,7 @@ function readChoice(): Choice {
 
 function snapshot(): boolean {
   const choice = readChoice();
-  const reduced = choice === "reduced";
+  const reduced = choice === null ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : choice === "reduced";
   const root = document.documentElement;
   root.classList.toggle("reduce-motion", reduced);
   root.classList.toggle("full-motion", !reduced);

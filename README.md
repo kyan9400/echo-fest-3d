@@ -52,7 +52,7 @@ Exact versions are pinned in `package.json` (see the shared `STACK.md`).
   never download three.js, `frameloop="demand"` with the loop running only while the hero is
   visible and something animates (30 fps on medium/low tiers unless audio plays), adaptive DPR through drei `PerformanceMonitor`, shaders pre-compiled with
   `gl.compileAsync` behind a poster, zero allocations per frame, no `backdrop-filter` over the canvas.
-- **Motion.** Full motion by default on a first visit. The "Reduce motion" toggle switches to a still frame (no flight
+- **Motion.** The first visit follows the system setting. The "Reduce motion" toggle switches to a still frame (no flight
   or camera sway) and is remembered in `localStorage` for later visits; `?motion=full|reduced` overrides. Audio still makes the
   walls respond, the camera stays put.
 - **No WebGL / software renderer / context lost** → a designed SVG poster of the tunnel; the page and the audio stay fully usable.

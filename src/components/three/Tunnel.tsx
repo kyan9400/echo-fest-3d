@@ -37,7 +37,7 @@ function EchoScene({ engine, reduced, glow, throttled, onReady }: SceneProps) {
     () =>
       onHeroProgress((p) => {
         engine.setScroll(p);
-        invalidate();
+        if (!reducedRef.current) invalidate();
       }),
     [engine, invalidate],
   );
@@ -121,12 +121,14 @@ export default function Tunnel({ tier, reduced, running, audio, onReady, onLost 
       built = e;
       if (alive) setEngine(e);
       else e.dispose();
+    }).catch(() => {
+      if (alive) onLost();
     });
     return () => {
       alive = false;
       built?.dispose();
     };
-  }, [tier]);
+  }, [tier, onLost]);
 
   if (!engine) return null;
 
@@ -137,6 +139,7 @@ export default function Tunnel({ tier, reduced, running, audio, onReady, onLost 
   return (
     <Canvas
       frameloop={continuous ? "always" : "demand"}
+      resize={{ scroll: false }}
       dpr={dpr}
       gl={{
         antialias: settings.antialias,
